@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriageSwarm — Bug Bounty Agent Swarm</title>
+<meta name="description" content="Five cooperating agents triage a bug bounty report: intake, duplicate detection, CVSS severity, guardrail gate, and a submittable draft. Runs fully in your browser, no API key.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <div>
+      <h1>TriageSwarm</h1>
+      <p>Bug bounty report triage by five cooperating agents — fully client-side, no API key, nothing leaves your browser.</p>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge">5 agents</span><span class="badge">deterministic</span><span class="badge">$0 to run</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel input-panel">
+    <h2>1 · Report intake</h2>
+    <div class="scenarios">
+      <span>One-click demos:</span>
+      <button data-scenario="valid">Valid IDOR</button>
+      <button data-scenario="duplicate">Likely duplicate</button>
+      <button data-scenario="weak">Weak report</button>
+    </div>
+    <textarea id="reportInput" rows="16" spellcheck="false"
+      placeholder="Paste a bug bounty report here…&#10;&#10;Title: …&#10;Target: https://…&#10;&#10;Steps to reproduce:&#10;1. …&#10;2. …&#10;&#10;Impact: …"></textarea>
+    <div class="row">
+      <label>Target hint (optional)<input id="targetHint" type="text" placeholder="https://app.example.com/api/…"></label>
+    </div>
+    <button id="runBtn" class="run">▶ Run the swarm</button>
+    <p class="hint">The pipeline runs Intake → Duplicate → Severity → Verifier → Reporter over shared state. Every decision is traced below.</p>
+    <h3>Run history</h3>
+    <ul id="history" class="history"><li class="empty">No runs yet.</li></ul>
+  </section>
+
+  <section class="panel pipeline-panel">
+    <h2>2 · Agent pipeline</h2>
+    <ol id="pipeline" class="pipeline"></ol>
+    <h3>Trace log</h3>
+    <pre id="trace" class="trace">Waiting for a run…</pre>
+  </section>
+
+  <section class="panel results-panel">
+    <h2>3 · Verdict</h2>
+    <div id="verdict" class="verdict empty-state">
+      <p>Run a scenario or paste your own report. The swarm will score duplicate risk, infer a CVSS vector, apply guardrail checks, and draft the submittable report.</p>
+    </div>
+    <div id="scores"></div>
+    <div id="checks"></div>
+    <div id="draftWrap" hidden>
+      <div class="draft-head">
+        <h3>Submittable draft (markdown)</h3>
+        <div>
+          <button id="copyBtn">Copy</button>
+          <button id="downloadBtn">Download .md</button>
+        </div>
+      </div>
+      <pre id="draft" class="draft"></pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Built for the Zyrelyx Global AI Hackathon. Duplicate detection uses TF-IDF cosine similarity against a small embedded corpus of synthetic prior reports; severity uses the CVSS v3.1 base-score formula with an inferred, explained vector. It assists triage — a human still decides.</p>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
